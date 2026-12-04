@@ -162,7 +162,7 @@ const projects = [
         "title":  "Samsung 2025",
         "slug":  "samsung-2025",
         "category":  "billboard",
-        "categoryLabel":  "Billboard",
+        "categoryLabel":  "Billboard & Visual LED",
         "client":  "Samsung",
         "scope":  "Compositing, Finishing",
         "description":  "",
@@ -572,7 +572,7 @@ const projects = [
         "title":  "SHB SAHA OOH",
         "slug":  "shb-saha-ooh",
         "category":  "billboard",
-        "categoryLabel":  "Billboard",
+        "categoryLabel":  "Billboard & Visual LED",
         "client":  "SHB SAHA",
         "scope":  "TVC, Motion Graphics, CGI",
         "description":  "",
@@ -1508,6 +1508,38 @@ const projects = [
         "featured":  true,
         "order":  53,
         "cardSize":  "large"
+    },
+    {
+        "title": "FreeFire SEA 2025",
+        "slug": "freefire-sea-2025",
+        "category": "billboard",
+        "categoryLabel": "Billboard & Visual LED",
+        "client": "Garena Free Fire",
+        "scope": "LED Stage Visuals",
+        "description": "",
+        "credits": [
+            "Brand - Garena Free Fire",
+            "Studio - Zodiac II Media"
+        ],
+        "awards": [],
+        "awardTag": "",
+        "thumbnail": "/project/freefire-sea-2025/thumbnail/thumb.webp",
+        "previewVideo": "/project/freefire-sea-2025/previewVideo/preview.webm",
+        "embedUrl": "",
+        "gallery": [
+            "/project/freefire-sea-2025/gallery/preview1.mp4",
+            "/project/freefire-sea-2025/gallery/preview2.mp4",
+            "/project/freefire-sea-2025/gallery/preview3.mp4",
+            "/project/freefire-sea-2025/gallery/preview4.jpg",
+            "/project/freefire-sea-2025/gallery/preview5.jpg",
+            "/project/freefire-sea-2025/gallery/preview6.jpg",
+            "/project/freefire-sea-2025/gallery/preview7.jpg",
+            "/project/freefire-sea-2025/gallery/preview8.jpg"
+        ],
+        "year": "2025",
+        "featured": true,
+        "order": 54,
+        "cardSize": "small"
     }
 ];
 

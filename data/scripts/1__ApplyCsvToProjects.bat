@@ -102,7 +102,7 @@ function Get-CategoryLabel {
     'commercial' { return 'Commercial' }
     'music-video' { return 'Music Video' }
     'film' { return 'Film' }
-    'billboard' { return 'Billboard' }
+    'billboard' { return 'Billboard & Visual LED' }
     'tvshow' { return 'TV Show' }
     default {
       if ([string]::IsNullOrWhiteSpace($slug)) { return '' }

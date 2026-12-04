@@ -84,6 +84,8 @@ $imageExtensions = @(
 $videoExtensions = @(
   '.webm', '.mp4', '.m4v', '.mov', '.avi', '.mkv'
 )
+# Only browser-oriented video formats belong in the public gallery.
+$galleryExtensions = $imageExtensions + @('.mp4', '.webm', '.m4v', '.ogv')
 
 $scriptDir = Split-Path -Parent $BatPath
 $repoRoot = (Resolve-Path (Join-Path $scriptDir '..\..')).Path
@@ -166,7 +168,8 @@ foreach ($dir in $projectDirs) {
   $thumbnailDir = Join-Path $dir.FullName 'thumbnail'
   $previewVideoDir = Join-Path $dir.FullName 'previewVideo'
 
-  $galleryFiles = Get-FilesByExtensions -Path $galleryDir -Extensions $imageExtensions
+  $galleryFiles = Get-FilesByExtensions -Path $galleryDir -Extensions $galleryExtensions
+  $galleryImages = @($galleryFiles | Where-Object { $imageExtensions -contains $_.Extension.ToLowerInvariant() })
   $thumbnailFiles = Get-FilesByExtensions -Path $thumbnailDir -Extensions $imageExtensions
   $allProjectImages = Get-FilesByExtensions -Path $dir.FullName -Extensions $imageExtensions
   $previewVideoFiles = Get-FilesByExtensions -Path $previewVideoDir -Extensions $videoExtensions
@@ -188,7 +191,7 @@ foreach ($dir in $projectDirs) {
   # Build a flat array without `+` so single FileInfo values do not trigger op_Addition.
   $coverPool = @(
     $thumbnailFiles
-    $galleryFiles
+    $galleryImages
     $allProjectImages
   ) | Where-Object { $_ -is [System.IO.FileInfo] }
   $coverCandidate = if ($coverPool.Count -gt 0) {

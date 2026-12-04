@@ -337,7 +337,7 @@
       subtitle: "Selected cinematic VFX, film, brand film, and environment work by Zodiac II Media."
     },
     billboard: {
-      title: "Billboard",
+      title: "Billboard & Visual LED",
       subtitle: "Selected billboard, outdoor, LED, and large-format visual work by Zodiac II Media."
     },
     tvshow: {
@@ -372,8 +372,8 @@
       layout: "wide"
     },
     billboard: {
-      title: "Billboard",
-      label: "Billboard",
+      title: "Billboard & Visual LED",
+      label: "Billboard & Visual LED",
       category: "billboard",
       description: "High-impact billboard, LED, outdoor, OOH, and large-format visual work built for public scale.",
       url: "/reel/billboard/",
@@ -963,7 +963,7 @@
         <a style="--i:1" href="/work/commercial/">Commercial</a>
         <a style="--i:2" href="/work/music-video/">Music Video</a>
         <a style="--i:3" href="/work/film/">Film</a>
-        <a style="--i:4" href="/work/billboard/">Billboard</a>
+        <a style="--i:4" href="/work/billboard/">Billboard &amp; Visual LED</a>
         <a style="--i:5" href="/work/tvshow/">TV Show</a>
       </nav>
     `;
@@ -1684,6 +1684,50 @@
     cards.forEach((card) => reelPreviewObserver.observe(card));
   };
 
+  const initProjectGalleryPlayback = (gallery) => {
+    const clips = Array.from(gallery.querySelectorAll("video"));
+    if (!clips.length || prefersReducedMotion || !("IntersectionObserver" in window)) return;
+
+    const visibility = new Map(clips.map((clip) => [clip, 0]));
+    let activeClip = null;
+    const updatePlayback = () => {
+      let nextClip = null;
+      let bestRatio = 0.25;
+      if (!document.hidden) {
+        visibility.forEach((ratio, clip) => {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            nextClip = clip;
+          }
+        });
+      }
+      if (activeClip === nextClip) return;
+      if (activeClip) {
+        activeClip.pause();
+        activeClip.currentTime = 0;
+      }
+      activeClip = nextClip;
+      if (nextClip) {
+        nextClip.play().then(() => {
+          if (activeClip !== nextClip) nextClip.pause();
+        }).catch(() => {});
+      }
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        visibility.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
+      });
+      updatePlayback();
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    clips.forEach((clip) => observer.observe(clip));
+    document.addEventListener("visibilitychange", updatePlayback);
+    window.addEventListener("pagehide", () => {
+      clips.forEach((clip) => clip.pause());
+      activeClip = null;
+    });
+    window.addEventListener("pageshow", updatePlayback);
+  };
+
   const renderProjectDetailPage = () => {
     const page = document.querySelector("[data-project-page]");
     if (!page) return;
@@ -1813,10 +1857,37 @@
       const frames = galleryItems.map((src, index) => {
         const figure = document.createElement("figure");
         figure.className = "project-detail__frame";
-        figure.innerHTML = `<img src="${src}" alt="${project.title} frame ${index + 1}" loading="${index < 2 ? "eager" : "lazy"}">`;
+        if (/\.(mp4|webm|m4v|ogv)(?:[?#]|$)/i.test(src)) {
+          figure.classList.add("project-detail__frame--video");
+          const clip = document.createElement("video");
+          clip.controls = false;
+          clip.muted = true;
+          clip.defaultMuted = true;
+          clip.loop = true;
+          clip.playsInline = true;
+          clip.preload = "none";
+          clip.poster = getProjectThumbnail(project);
+          clip.setAttribute("aria-label", `${project.title} gallery video ${index + 1}`);
+          const source = document.createElement("source");
+          source.src = src;
+          source.type = getVideoType(src);
+          const fallback = document.createElement("a");
+          fallback.href = src;
+          fallback.textContent = "Open video";
+          clip.append(source, fallback);
+          figure.append(clip);
+        } else {
+          const image = document.createElement("img");
+          image.src = src;
+          image.alt = `${project.title} frame ${index + 1}`;
+          image.loading = "lazy";
+          image.decoding = "async";
+          figure.append(image);
+        }
         return figure;
       });
       gallery.replaceChildren(...frames);
+      initProjectGalleryPlayback(gallery);
     }
   };
 
@@ -1903,7 +1974,12 @@
     });
   };
 
-  const getVideoType = (src) => (src.endsWith(".webm") ? "video/webm" : "video/mp4");
+  const getVideoType = (src) => {
+    const path = src.split(/[?#]/, 1)[0].toLowerCase();
+    if (path.endsWith(".webm")) return "video/webm";
+    if (path.endsWith(".ogv")) return "video/ogg";
+    return "video/mp4";
+  };
 
   const reelTemplate = (reel, index) => {
     const link = document.createElement("a");
